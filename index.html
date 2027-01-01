@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Keuangan Keluarga Rikun</title>
+<style>
+:root{--c:#0f766e;--cl:#ccfbf1;--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mut:#64748b;--bd:#e2e8f0;--red:#dc2626;--grn:#15803d}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.4;padding-bottom:28px}
+body.t-bsi{--c:#4a148c;--cl:#f3e5f5}
+body.t-superbank{--c:#d84315;--cl:#fbe9e7}
+.hdr{background:var(--c);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.hdr-in{max-width:1120px;margin:0 auto;padding:10px 14px 0}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hdr-top h1{font-size:16px;font-weight:700}
+.sync{font-size:11px;opacity:.9;background:rgba(255,255,255,.18);border:0;color:#fff;padding:4px 10px;border-radius:99px;cursor:pointer}
+.tabs{display:flex;gap:6px}
+.tab{flex:1;border:0;background:rgba(255,255,255,.16);color:#fff;padding:8px 6px;font-size:13px;font-weight:600;border-radius:10px 10px 0 0;cursor:pointer;text-align:center}
+.tab.on{background:var(--bg);color:var(--c)}
+.wrap{max-width:1120px;margin:12px auto 0;padding:0 12px;display:grid;gap:12px}
+.col{display:grid;gap:12px;align-content:start}
+@media(min-width:900px){
+  .wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;margin-top:16px}
+  .hdr-in{padding:12px 16px 0}
+  .tab{flex:0 0 150px}
+}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:13px}
+.ctit{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--bg);border-radius:9px;padding:8px 9px}
+.stat small{display:block;font-size:11px;color:var(--mut)}
+.stat b{display:block;font-size:14px;margin-top:2px;word-break:break-word}
+@media(min-width:900px){.stat b{font-size:15px}}
+.rowbox{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:9px;background:#fafbfc}
+.rowhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px}
+.tgl{display:inline-flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:#fff}
+.tgl button{border:0;background:transparent;padding:5px 10px;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer}
+.tgl button.on-k{background:#fee2e2;color:var(--red)}
+.tgl button.on-m{background:#dcfce7;color:var(--grn)}
+.xbtn{border:0;background:#fee2e2;color:var(--red);width:26px;height:26px;border-radius:7px;font-weight:700;cursor:pointer;font-size:15px;line-height:1}
+.fgrid{display:grid;gap:7px}
+@media(min-width:600px){.fgrid{grid-template-columns:1fr 1fr}.full{grid-column:1/-1}}
+input,select{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;background:#fff;color:var(--tx)}
+input:focus,select:focus{outline:2px solid var(--c);border-color:transparent}
+.nota{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:2px}
+.nota label{display:inline-flex;align-items:center;gap:5px;border:1px dashed #94a3b8;padding:4px 9px;border-radius:7px;cursor:pointer;color:var(--tx);background:#fff}
+.nota input{display:none}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.btn{border:0;border-radius:9px;padding:10px 12px;font-size:14px;font-weight:700;cursor:pointer}
+.btn-p{background:var(--c);color:#fff}
+.btn-o{background:var(--cl);color:var(--c)}
+.btn-g{background:#e2e8f0;color:var(--tx)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.hlist{display:grid}
+.hitem{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd)}
+.hitem:last-child{border-bottom:0}
+.hmeta{min-width:0;flex:1}
+.hmeta b{display:block;font-size:13px;word-break:break-word}
+.hmeta small{color:var(--mut);font-size:11px;display:block}
+.hright{text-align:right;flex-shrink:0}
+.hnom{font-weight:700;font-size:13px}
+.hnom.k{color:var(--red)}.hnom.m{color:var(--grn)}
+.hact{display:flex;gap:5px;justify-content:flex-end;margin-top:4px}
+.mini{border:1px solid var(--bd);background:#fff;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:600;cursor:pointer;color:var(--tx)}
+.mini.del{color:var(--red);border-color:#fecaca}
+.balgrid{display:grid;gap:8px}
+@media(min-width:600px){.balgrid{grid-template-columns:1fr 1fr}}
+.balgrid label{font-size:11px;color:var(--mut);display:block;margin-bottom:3px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;display:none;align-items:center;justify-content:center;padding:12px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;width:100%;max-width:480px;max-height:88vh;overflow:auto;padding:14px}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mhead h3{font-size:15px}
+.ritem{border:1px solid var(--bd);border-radius:9px;padding:9px;margin-bottom:8px;background:#fafbfc}
+.proj{font-size:11px;color:var(--mut);margin-top:5px}
+.okbox{text-align:center;padding:6px 2px}
+.okicon{font-size:34px;margin-bottom:4px}
+.oklist{text-align:left;background:var(--bg);border-radius:9px;padding:10px;margin:10px 0;font-size:12px;display:grid;gap:6px}
+.okrow{padding-bottom:6px;border-bottom:1px dashed #cbd5e1}
+.oksisa{font-size:12px;color:var(--c);font-weight:700;margin-top:2px}
+.badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:99px;background:#dcfce7;color:var(--grn);font-weight:600;margin-bottom:10px}
+.badge.warn{background:#fef3c7;color:#92400e}
+.toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 14px;border-radius:99px;font-size:12px;z-index:60;display:none}
+.toast.on{display:block}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="hdr-top">
+      <h1>Keuangan Keluarga Rikun</h1>
+      <button class="sync" id="syncBtn" onclick="loadData(true)">⟳ Muat Ulang</button>
+    </div>
+    <nav class="tabs">
+      <button class="tab on" data-s="bulanan" onclick="setSys('bulanan')">Bulanan</button>
+      <button class="tab" data-s="bsi" onclick="setSys('bsi')">Tab. BSI</button>
+      <button class="tab" data-s="superbank" onclick="setSys('superbank')">Superbank</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="col">
+    <div class="card">
+      <div class="ctit"><span>Input Transaksi</span><small id="rowCount" style="color:var(--mut);font-weight:500">1 baris</small></div>
+      <div id="rowsWrap"></div>
+      <div class="btns">
+        <button class="btn btn-o" onclick="addRow()">+ Tambah Transaksi</button>
+        <button class="btn btn-p" onclick="openReview()">Review &amp; Simpan</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ctit"><span id="balTitle">Balancing Dana (Bank &amp; Cash)</span></div>
+      <div class="balgrid" id="balForm"></div>
+      <button class="btn btn-g" style="width:100%;margin-top:8px" id="balBtn" onclick="saveBal()">Simpan Balancing</button>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="card">
+      <div class="ctit"><span id="sumTitle">Ringkasan Bulanan</span><small id="updAt" style="color:var(--mut);font-weight:500">Memuat...</small></div>
+      <div class="sum" id="sumGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctit"><span>Riwayat Transaksi Terakhir</span><small style="color:var(--mut);font-weight:500">8 terbaru</small></div>
+      <div class="hlist" id="histList"><small style="color:var(--mut)">Memuat data...</small></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="revModal">
+  <div class="mbox">
+    <div class="mhead"><h3>Review Sebelum Simpan</h3><button class="xbtn" onclick="closeM('revModal')">×</button></div>
+    <div id="revList"></div>
+    <div class="btns" style="margin-top:10px">
+      <button class="btn btn-g" onclick="closeM('revModal')">Kembali</button>
+      <button class="btn btn-p" id="confirmBtn" onclick="submitBatch()">Kirim &amp; Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="okModal">
+  <div class="mbox">
+    <div class="okbox">
+      <div class="okicon">✅</div>
+      <h3 style="margin-bottom:4px">Transaksi Berhasil!</h3>
+      <div id="okList" class="oklist"></div>
+      <div id="okWa" class="badge">Notif WA terkirim</div>
+      <button class="btn btn-p" style="width:100%" onclick="finishOk()">Selesai</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="editModal">
+  <div class="mbox">
+    <div class="mhead"><h3>Edit Transaksi</h3><button class="xbtn" onclick="closeM('editModal')">×</button></div>
+    <div class="fgrid">
+      <div class="full">
+        <div class="tgl">
+          <button id="eKeluar" onclick="setEditJenis('keluar')">− Keluar</button>
+          <button id="eMasuk" onclick="setEditJenis('masuk')">+ Masuk</button>
+        </div>
+      </div>
+      <div class="full"><input id="eKet" placeholder="Keterangan"></div>
+      <div><input id="eNom" type="number" inputmode="numeric" placeholder="Nominal"></div>
+      <div><select id="eAkad"></select></div>
+    </div>
+    <div class="btns" style="margin-top:10px">
+      <button class="btn btn-g" onclick="closeM('editModal')">Batal</button>
+      <button class="btn btn-p" id="saveEditBtn" onclick="saveEdit()">Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbwMQ6PEDWFcubSANb5OI6Lo3EsLtzG_KIgzI8nLqBFCibxSiPk0ZBZn58PGD1fuslnj/exec';
+const $ = id => document.getElementById(id);
+let sys = 'bulanan', db = null, rows = [], editState = null;
+
+function rp(n){
+  const neg = n < 0;
+  return (neg ? '-Rp' : 'Rp') + Math.round(Math.abs(+n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+function toast(t){
+  const el = $('toast'); el.textContent = t; el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 2400);
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function closeM(id){$(id).classList.remove('on')}
+function newRow(){return {jenis:'keluar',ket:'',nominal:'',akad:'',notaData:'',notaName:''}}
+
+async function apiGet(force){
+  const res = await fetch(API_URL + '?api=1&force=' + (force ? '1' : '0') + '&t=' + Date.now());
+  const data = await res.json();
+  if (data && data.ok === false) throw new Error(data.error || 'Gagal memuat');
+  return data;
+}
+
+async function apiPost(payload){
+  payload.api = 1;
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (data && data.ok === false) throw new Error(data.error || 'Gagal menyimpan');
+  return data;
+}
+
+async function loadData(force){
+  $('syncBtn').textContent = '⟳ Memuat...';
+  try {
+    db = await apiGet(force);
+    $('syncBtn').textContent = '⟳ Muat Ulang';
+    $('updAt').textContent = 'Update ' + db.updatedAt;
+    renderAll();
+  } catch (e) {
+    $('syncBtn').textContent = '⟳ Muat Ulang';
+    toast('Gagal muat: ' + e.message);
+  }
+}
+
+function setSys(s){
+  sys = s;
+  document.body.className = s === 'bulanan' ? '' : 't-' + s;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  rows = [newRow()];
+  renderAll();
+}
+
+function akadOptions(selected){
+  const list = db && db[sys] ? db[sys].akads : [];
+  let h = '<option value="">Pilih akad / kategori...</option>';
+  for (const a of list){
+    const sel = a.nama === selected ? ' selected' : '';
+    h += `<option value="${esc(a.nama)}"${sel}>${esc(a.nama)} — Sisa ${rp(a.sisa)}</option>`;
+  }
+  return h;
+}
+
+function renderAll(){
+  if (!db) return;
+  const cur = db[sys];
+  if (sys === 'bulanan'){
+    $('sumTitle').textContent = 'Ringkasan Bulanan';
+    $('sumGrid').innerHTML =
+      `<div class="stat"><small>Budget</small><b>${rp(cur.summary.budget)}</b></div>` +
+      `<div class="stat"><small>Terpakai</small><b>${rp(cur.summary.terpakai)}</b></div>` +
+      `<div class="stat"><small>Sisa Sistem</small><b>${rp(cur.summary.sisa)}</b></div>`;
+    $('balTitle').textContent = 'Balancing Dana (Bank & Cash)';
+    $('balForm').innerHTML =
+      `<div><label>Saldo Bank</label><input id="bA" type="number" inputmode="numeric" value="${Math.round(cur.summary.bank||0)}"></div>` +
+      `<div><label>Cash</label><input id="bB" type="number" inputmode="numeric" value="${Math.round(cur.summary.cash||0)}"></div>` +
+      `<div class="full" style="font-size:12px;color:var(--mut)">Total REAL: <b>${rp(cur.summary.totalReal)}</b> • Selisih: <b>${rp(cur.summary.selisih)}</b></div>`;
+  } else {
+    $('sumTitle').textContent = sys === 'bsi' ? 'Ringkasan Tabungan BSI' : 'Ringkasan Superbank';
+    $('sumGrid').innerHTML =
+      `<div class="stat"><small>Sisa Sistem</small><b>${rp(cur.summary.sisa)}</b></div>` +
+      `<div class="stat"><small>Saldo Real</small><b>${rp(cur.summary.real)}</b></div>` +
+      `<div class="stat"><small>Selisih</small><b>${rp(cur.summary.selisih)}</b></div>`;
+    $('balTitle').textContent = 'Update Saldo Real';
+    $('balForm').innerHTML =
+      `<div class="full"><label>Saldo Real di Aplikasi Bank</label><input id="bA" type="number" inputmode="numeric" value="${Math.round(cur.summary.real||0)}"></div>`;
+  }
+
+  renderRows();
+  const h = cur.recent || [];
+  if (!h.length){
+    $('histList').innerHTML = '<small style="color:var(--mut)">Belum ada transaksi.</small>';
+    return;
+  }
+  $('histList').innerHTML = h.map(it => {
+    const sign = it.jenis === 'masuk' ? '+' : '−';
+    const cls = it.jenis === 'masuk' ? 'm' : 'k';
+    const nota = (it.catatan && it.catatan.indexOf('http') === 0) ? ` • <a href="${esc(it.catatan)}" target="_blank" style="color:var(--c)">Nota</a>` : '';
+    return `<div class="hitem">
+      <div class="hmeta"><b>${esc(it.ket || it.akad)}</b><small>${esc(it.tanggal)} • ${esc(it.akad)}${nota}</small></div>
+      <div class="hright">
+        <div class="hnom ${cls}">${sign}${rp(it.nominal)}</div>
+        <div class="hact">
+          <button class="mini" onclick='openEdit(${JSON.stringify(it)})'>✎ Edit</button>
+          <button class="mini del" onclick="delTx(${it.rowNum},'${esc(it.ket || it.akad)}')">Hapus</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderRows(){
+  $('rowCount').textContent = rows.length + ' baris';
+  $('rowsWrap').innerHTML = rows.map((r, i) => `
+    <div class="rowbox">
+      <div class="rowhead">
+        <div class="tgl">
+          <button class="${r.jenis==='keluar'?'on-k':''}" onclick="setRow(${i},'jenis','keluar',1)">− Keluar</button>
+          <button class="${r.jenis==='masuk'?'on-m':''}" onclick="setRow(${i},'jenis','masuk',1)">+ Masuk</button>
+        </div>
+        ${rows.length > 1 ? `<button class="xbtn" onclick="rmRow(${i})">×</button>` : ''}
+      </div>
+      <div class="fgrid">
+        <input placeholder="Keterangan (mis. Bubur)" value="${esc(r.ket)}" oninput="setRow(${i},'ket',this.value)">
+        <input type="number" inputmode="numeric" placeholder="Nominal (mis. 20000)" value="${esc(r.nominal)}" oninput="setRow(${i},'nominal',this.value)">
+        <select class="full" onchange="setRow(${i},'akad',this.value)">${akadOptions(r.akad)}</select>
+        <div class="full nota">
+          <label>📷 Lampirkan Nota<input type="file" accept="image/*" onchange="pickNota(${i},this)"></label>
+          <span>${r.notaName ? '✓ ' + esc(r.notaName) : 'Opsional'}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function setRow(i,k,v,re){rows[i][k]=v; if(re) renderRows()}
+function addRow(){rows.push(newRow()); renderRows()}
+function rmRow(i){rows.splice(i,1); renderRows()}
+
+function pickNota(i, inp){
+  const f = inp.files && inp.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 800;
+      let w = img.width, h = img.height;
+      if (w > max){ h = Math.round(h * max / w); w = max; }
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      rows[i].notaData = cv.toDataURL('image/jpeg', 0.6);
+      rows[i].notaName = f.name;
+      renderRows();
+    };
+    img.src = e.target.result;
+  };
+  rd.readAsDataURL(f);
+}
+
+function openReview(){
+  if (!db) return;
+  const valid = rows.filter(r => (+r.nominal || 0) > 0 && r.akad);
+  if (!valid.length){ toast('Isi minimal 1 nominal & akad.'); return; }
+  rows = valid;
+  renderReview();
+  $('revModal').classList.add('on');
+}
+
+function renderReview(){
+  const aMap = {};
+  (db[sys].akads || []).forEach(a => aMap[a.nama] = a.sisa);
+  const delta = {};
+  $('revList').innerHTML = rows.map((r, i) => {
+    const nom = Math.abs(+r.nominal || 0);
+    const before = (aMap[r.akad] || 0) + (delta[r.akad] || 0);
+    const ch = r.jenis === 'masuk' ? nom : -nom;
+    const after = before + ch;
+    delta[r.akad] = (delta[r.akad] || 0) + ch;
+    return `<div class="ritem">
+      <div class="rowhead">
+        <b>${i+1}. ${esc(r.ket || r.akad)}</b>
+        <button class="xbtn" onclick="delRev(${i})">×</button>
+      </div>
+      <div class="fgrid">
+        <input type="number" inputmode="numeric" value="${nom}" oninput="rows[${i}].nominal=this.value;renderReview()">
+        <select onchange="rows[${i}].akad=this.value;renderReview()">${akadOptions(r.akad)}</select>
+      </div>
+      <div class="proj">Sisa ${esc(r.akad)}: ${rp(before)} → <b>${rp(after)}</b> ${r.notaName?'• 📷 Nota siap':''}</div>
+    </div>`;
+  }).join('');
+}
+
+function delRev(i){
+  rows.splice(i,1);
+  if (!rows.length){ closeM('revModal'); rows=[newRow()]; renderRows(); return; }
+  renderReview();
+}
+
+async function submitBatch(){
+  const btn = $('confirmBtn'); btn.disabled = true; btn.textContent = 'Menyimpan...';
+  try {
+    const res = await apiPost({ action: 'batch', sys, items: rows });
+    closeM('revModal');
+    db = res.data;
+    const aMap = {};
+    (db[sys].akads || []).forEach(a => aMap[a.nama] = a.sisa);
+    $('okList').innerHTML = res.saved.map(s => {
+      const sisaAkad = aMap[s.akad] ?? 0;
+      return `<div class="okrow">
+        <div><b>${esc(s.ket)}</b> — ${s.jenis==='masuk'?'+':'−'}${rp(s.nominal)} <small style="color:var(--mut)">(${esc(s.akad)})</small></div>
+        <div class="oksisa">Sisa ${esc(s.akad)}: ${rp(sisaAkad)}</div>
+      </div>`;
+    }).join('') + `<div style="margin-top:2px">Total Sisa Sistem: <b>${rp(db[sys].summary.sisa)}</b></div>`;
+    const wa = $('okWa');
+    wa.className = 'badge' + (res.waSent ? '' : ' warn');
+    wa.textContent = res.waSent ? 'Notif WA terkirim ke grup' : 'Tersimpan (notif WA gagal)';
+    $('okModal').classList.add('on');
+    renderAll();
+  } catch (e) {
+    toast('Gagal: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Kirim & Simpan';
+  }
+}
+
+function finishOk(){
+  closeM('okModal');
+  rows = [newRow()];
+  renderRows();
+}
+
+function openEdit(it){
+  editState = {rowNum: it.rowNum, jenis: it.jenis};
+  $('eKet').value = it.ket || '';
+  $('eNom').value = Math.round(it.nominal || 0);
+  $('eAkad').innerHTML = akadOptions(it.akad);
+  setEditJenis(it.jenis);
+  $('editModal').classList.add('on');
+}
+function setEditJenis(j){
+  editState.jenis = j;
+  $('eKeluar').className = j === 'keluar' ? 'on-k' : '';
+  $('eMasuk').className = j === 'masuk' ? 'on-m' : '';
+}
+async function saveEdit(){
+  const btn = $('saveEditBtn'); btn.disabled = true; btn.textContent = 'Menyimpan...';
+  try {
+    const res = await apiPost({
+      action: 'edit', sys, rowNum: editState.rowNum,
+      payload: { jenis: editState.jenis, ket: $('eKet').value, nominal: $('eNom').value, akad: $('eAkad').value }
+    });
+    closeM('editModal');
+    db = res.data;
+    renderAll();
+    toast(res.waSent ? 'Berhasil diedit & WA terkirim' : 'Berhasil diedit');
+  } catch (e) {
+    toast('Gagal edit: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Simpan Perubahan';
+  }
+}
+
+async function delTx(rowNum, label){
+  if (!confirm('Hapus transaksi "' + label + '"?')) return;
+  toast('Menghapus...');
+  try {
+    const res = await apiPost({ action: 'delete', sys, rowNum });
+    db = res.data;
+    renderAll();
+    toast(res.waSent ? 'Terhapus & WA terkirim' : 'Transaksi terhapus');
+  } catch (e) {
+    toast('Gagal hapus: ' + e.message);
+  }
+}
+
+async function saveBal(){
+  const btn = $('balBtn'); btn.disabled = true; btn.textContent = 'Menyimpan...';
+  try {
+    const res = await apiPost({ action: 'balance', sys, valA: $('bA').value, valB: $('bB') ? $('bB').value : 0 });
+    db = res.data;
+    renderAll();
+    toast(res.waSent ? 'Balancing disimpan & WA terkirim' : 'Balancing disimpan');
+  } catch (e) {
+    toast('Gagal: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Simpan Balancing';
+  }
+}
+
+rows = [newRow()];
+loadData(false);
+</script>
+</body>
+</html>
