@@ -42,6 +42,8 @@ body.t-superbank{--c:#d84315;--cl:#fbe9e7}
 .tgl button.on-m{background:#dcfce7;color:var(--grn)}
 .xbtn{border:0;background:#fee2e2;color:var(--red);width:26px;height:26px;border-radius:7px;font-weight:700;cursor:pointer;font-size:15px;line-height:1}
 .fgrid{display:grid;gap:7px}
+.rgrid{display:grid;gap:8px}
+.flbl{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-bottom:3px}
 @media(min-width:600px){.fgrid{grid-template-columns:1fr 1fr}.full{grid-column:1/-1}}
 input,select{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;background:#fff;color:var(--tx)}
 input:focus,select:focus{outline:2px solid var(--c);border-color:transparent}
@@ -71,11 +73,15 @@ input:focus,select:focus{outline:2px solid var(--c);border-color:transparent}
 .balgrid label{font-size:11px;color:var(--mut);display:block;margin-bottom:3px}
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;display:none;align-items:center;justify-content:center;padding:12px}
 .modal.on{display:flex}
-.mbox{background:#fff;border-radius:14px;width:100%;max-width:480px;max-height:88vh;overflow:auto;padding:14px}
+.mbox{background:#fff;border-radius:14px;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:15px}
 .mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.mhead h3{font-size:15px}
-.ritem{border:1px solid var(--bd);border-radius:9px;padding:9px;margin-bottom:8px;background:#fafbfc}
-.proj{font-size:11px;color:var(--mut);margin-top:5px}
+.mhead h3{font-size:16px}
+.ritem{border:1px solid var(--bd);border-radius:10px;padding:11px;margin-bottom:9px;background:#fafbfc}
+.proj{background:var(--bg);border-left:3px solid var(--c);padding:8px 10px;border-radius:7px;font-size:13px;color:var(--tx);margin-top:9px;display:grid;gap:2px}
+.proj.neg{border-left-color:var(--red)}
+.proj .pafter{color:var(--c);font-weight:700}
+.proj.neg .pafter{color:var(--red)}
+.proj small{font-size:11px;color:var(--mut)}
 .okbox{text-align:center;padding:6px 2px}
 .okicon{font-size:34px;margin-bottom:4px}
 .oklist{text-align:left;background:var(--bg);border-radius:9px;padding:10px;margin:10px 0;font-size:12px;display:grid;gap:6px}
@@ -159,16 +165,16 @@ input:focus,select:focus{outline:2px solid var(--c);border-color:transparent}
 <div class="modal" id="editModal">
   <div class="mbox">
     <div class="mhead"><h3>Edit Transaksi</h3><button class="xbtn" onclick="closeM('editModal')">×</button></div>
-    <div class="fgrid">
-      <div class="full">
+    <div class="rgrid">
+      <div>
         <div class="tgl">
           <button id="eKeluar" onclick="setEditJenis('keluar')">− Keluar</button>
           <button id="eMasuk" onclick="setEditJenis('masuk')">+ Masuk</button>
         </div>
       </div>
-      <div class="full"><input id="eKet" placeholder="Keterangan"></div>
-      <div><input id="eNom" type="text" inputmode="numeric" placeholder="Nominal" oninput="formatInputDot(this)"></div>
-      <div><select id="eAkad"></select></div>
+      <div><label class="flbl">Keterangan</label><input id="eKet" placeholder="Keterangan"></div>
+      <div><label class="flbl">Nominal</label><input id="eNom" type="text" inputmode="numeric" placeholder="Nominal" oninput="formatInputDot(this)"></div>
+      <div><label class="flbl">Akad / Kategori</label><select id="eAkad"></select></div>
     </div>
     <div class="btns" style="margin-top:10px">
       <button class="btn btn-g" onclick="closeM('editModal')">Batal</button>
@@ -374,7 +380,12 @@ function updateProjections(){
     const after = before + ch;
     delta[r.akad] = (delta[r.akad] || 0) + ch;
     const el = $('proj-' + i);
-    if (el) el.innerHTML = `Sisa ${esc(r.akad)}: ${rp(before)} → <b>${rp(after)}</b> ${r.notaName?'• 📷 Nota siap':''}`;
+    if (el){
+      el.className = 'proj' + (after < 0 ? ' neg' : '');
+      el.innerHTML = `<div><b>${esc(r.akad)}</b></div>`
+        + `<div>Sisa: ${rp(before)} → <span class="pafter">${rp(after)}</span></div>`
+        + (r.notaName ? `<small>📷 Nota siap dilampirkan (${esc(r.notaName)})</small>` : '');
+    }
   });
 }
 
@@ -385,9 +396,15 @@ function renderReview(){
         <b>${i+1}. ${esc(r.ket || r.akad)}</b>
         <button class="xbtn" onclick="delRev(${i})">×</button>
       </div>
-      <div class="fgrid">
-        <input type="text" inputmode="numeric" value="${fmtDot(r.nominal)}" oninput="rows[${i}].nominal=formatInputDot(this);updateProjections()">
-        <select onchange="rows[${i}].akad=this.value;updateProjections()">${akadOptions(r.akad)}</select>
+      <div class="rgrid">
+        <div>
+          <label class="flbl">Nominal (${r.jenis==='masuk'?'Dana Masuk':'Dana Keluar'})</label>
+          <input type="text" inputmode="numeric" value="${fmtDot(r.nominal)}" oninput="rows[${i}].nominal=formatInputDot(this);updateProjections()">
+        </div>
+        <div>
+          <label class="flbl">Akad / Kategori</label>
+          <select onchange="rows[${i}].akad=this.value;updateProjections()">${akadOptions(r.akad)}</select>
+        </div>
       </div>
       <div class="proj" id="proj-${i}"></div>
     </div>`).join('');
