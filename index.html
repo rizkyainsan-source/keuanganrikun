@@ -167,7 +167,7 @@ input:focus,select:focus{outline:2px solid var(--c);border-color:transparent}
         </div>
       </div>
       <div class="full"><input id="eKet" placeholder="Keterangan"></div>
-      <div><input id="eNom" type="number" inputmode="numeric" placeholder="Nominal"></div>
+      <div><input id="eNom" type="text" inputmode="numeric" placeholder="Nominal" oninput="formatInputDot(this)"></div>
       <div><select id="eAkad"></select></div>
     </div>
     <div class="btns" style="margin-top:10px">
@@ -183,6 +183,18 @@ input:focus,select:focus{outline:2px solid var(--c);border-color:transparent}
 const API_URL = 'https://script.google.com/macros/s/AKfycbwMQ6PEDWFcubSANb5OI6Lo3EsLtzG_KIgzI8nLqBFCibxSiPk0ZBZn58PGD1fuslnj/exec';
 const $ = id => document.getElementById(id);
 let sys = 'bulanan', db = null, rows = [], editState = null;
+
+function rawDigits(v){ return String(v ?? '').replace(/\D/g, ''); }
+function fmtDot(v){
+  const d = rawDigits(v);
+  return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+}
+function toInt(v){ return parseInt(rawDigits(v), 10) || 0; }
+function formatInputDot(el){
+  const d = rawDigits(el.value);
+  el.value = fmtDot(d);
+  return d;
+}
 
 function rp(n){
   const neg = n < 0;
@@ -257,8 +269,8 @@ function renderAll(){
       `<div class="stat"><small>Sisa Sistem</small><b>${rp(cur.summary.sisa)}</b></div>`;
     $('balTitle').textContent = 'Balancing Dana (Bank & Cash)';
     $('balForm').innerHTML =
-      `<div><label>Saldo Bank</label><input id="bA" type="number" inputmode="numeric" value="${Math.round(cur.summary.bank||0)}"></div>` +
-      `<div><label>Cash</label><input id="bB" type="number" inputmode="numeric" value="${Math.round(cur.summary.cash||0)}"></div>` +
+      `<div><label>Saldo Bank</label><input id="bA" type="text" inputmode="numeric" value="${fmtDot(Math.round(cur.summary.bank||0))}" oninput="formatInputDot(this)"></div>` +
+      `<div><label>Cash</label><input id="bB" type="text" inputmode="numeric" value="${fmtDot(Math.round(cur.summary.cash||0))}" oninput="formatInputDot(this)"></div>` +
       `<div class="full" style="font-size:12px;color:var(--mut)">Total REAL: <b>${rp(cur.summary.totalReal)}</b> • Selisih: <b>${rp(cur.summary.selisih)}</b></div>`;
   } else {
     $('sumTitle').textContent = sys === 'bsi' ? 'Ringkasan Tabungan BSI' : 'Ringkasan Superbank';
@@ -268,7 +280,7 @@ function renderAll(){
       `<div class="stat"><small>Selisih</small><b>${rp(cur.summary.selisih)}</b></div>`;
     $('balTitle').textContent = 'Update Saldo Real';
     $('balForm').innerHTML =
-      `<div class="full"><label>Saldo Real di Aplikasi Bank</label><input id="bA" type="number" inputmode="numeric" value="${Math.round(cur.summary.real||0)}"></div>`;
+      `<div class="full"><label>Saldo Real di Aplikasi Bank</label><input id="bA" type="text" inputmode="numeric" value="${fmtDot(Math.round(cur.summary.real||0))}" oninput="formatInputDot(this)"></div>`;
   }
 
   renderRows();
@@ -307,7 +319,7 @@ function renderRows(){
       </div>
       <div class="fgrid">
         <input placeholder="Keterangan (mis. Bubur)" value="${esc(r.ket)}" oninput="setRow(${i},'ket',this.value)">
-        <input type="number" inputmode="numeric" placeholder="Nominal (mis. 20000)" value="${esc(r.nominal)}" oninput="setRow(${i},'nominal',this.value)">
+        <input type="text" inputmode="numeric" placeholder="Nominal (mis. 21.000)" value="${fmtDot(r.nominal)}" oninput="setRow(${i},'nominal',formatInputDot(this))">
         <select class="full" onchange="setRow(${i},'akad',this.value)">${akadOptions(r.akad)}</select>
         <div class="full nota">
           <label>📷 Lampirkan Nota<input type="file" accept="image/*" onchange="pickNota(${i},this)"></label>
@@ -344,35 +356,42 @@ function pickNota(i, inp){
 
 function openReview(){
   if (!db) return;
-  const valid = rows.filter(r => (+r.nominal || 0) > 0 && r.akad);
+  const valid = rows.filter(r => toInt(r.nominal) > 0 && r.akad);
   if (!valid.length){ toast('Isi minimal 1 nominal & akad.'); return; }
   rows = valid;
   renderReview();
   $('revModal').classList.add('on');
 }
 
-function renderReview(){
+function updateProjections(){
   const aMap = {};
   (db[sys].akads || []).forEach(a => aMap[a.nama] = a.sisa);
   const delta = {};
-  $('revList').innerHTML = rows.map((r, i) => {
-    const nom = Math.abs(+r.nominal || 0);
+  rows.forEach((r, i) => {
+    const nom = toInt(r.nominal);
     const before = (aMap[r.akad] || 0) + (delta[r.akad] || 0);
     const ch = r.jenis === 'masuk' ? nom : -nom;
     const after = before + ch;
     delta[r.akad] = (delta[r.akad] || 0) + ch;
-    return `<div class="ritem">
+    const el = $('proj-' + i);
+    if (el) el.innerHTML = `Sisa ${esc(r.akad)}: ${rp(before)} → <b>${rp(after)}</b> ${r.notaName?'• 📷 Nota siap':''}`;
+  });
+}
+
+function renderReview(){
+  $('revList').innerHTML = rows.map((r, i) => `
+    <div class="ritem">
       <div class="rowhead">
         <b>${i+1}. ${esc(r.ket || r.akad)}</b>
         <button class="xbtn" onclick="delRev(${i})">×</button>
       </div>
       <div class="fgrid">
-        <input type="number" inputmode="numeric" value="${nom}" oninput="rows[${i}].nominal=this.value;renderReview()">
-        <select onchange="rows[${i}].akad=this.value;renderReview()">${akadOptions(r.akad)}</select>
+        <input type="text" inputmode="numeric" value="${fmtDot(r.nominal)}" oninput="rows[${i}].nominal=formatInputDot(this);updateProjections()">
+        <select onchange="rows[${i}].akad=this.value;updateProjections()">${akadOptions(r.akad)}</select>
       </div>
-      <div class="proj">Sisa ${esc(r.akad)}: ${rp(before)} → <b>${rp(after)}</b> ${r.notaName?'• 📷 Nota siap':''}</div>
-    </div>`;
-  }).join('');
+      <div class="proj" id="proj-${i}"></div>
+    </div>`).join('');
+  updateProjections();
 }
 
 function delRev(i){
@@ -384,7 +403,11 @@ function delRev(i){
 async function submitBatch(){
   const btn = $('confirmBtn'); btn.disabled = true; btn.textContent = 'Menyimpan...';
   try {
-    const res = await apiPost({ action: 'batch', sys, items: rows });
+    const cleanItems = rows.map(r => ({
+      jenis: r.jenis, ket: r.ket, nominal: toInt(r.nominal),
+      akad: r.akad, notaData: r.notaData, notaName: r.notaName
+    }));
+    const res = await apiPost({ action: 'batch', sys, items: cleanItems });
     closeM('revModal');
     db = res.data;
     const aMap = {};
@@ -417,7 +440,7 @@ function finishOk(){
 function openEdit(it){
   editState = {rowNum: it.rowNum, jenis: it.jenis};
   $('eKet').value = it.ket || '';
-  $('eNom').value = Math.round(it.nominal || 0);
+  $('eNom').value = fmtDot(Math.round(it.nominal || 0));
   $('eAkad').innerHTML = akadOptions(it.akad);
   setEditJenis(it.jenis);
   $('editModal').classList.add('on');
@@ -432,7 +455,7 @@ async function saveEdit(){
   try {
     const res = await apiPost({
       action: 'edit', sys, rowNum: editState.rowNum,
-      payload: { jenis: editState.jenis, ket: $('eKet').value, nominal: $('eNom').value, akad: $('eAkad').value }
+      payload: { jenis: editState.jenis, ket: $('eKet').value, nominal: toInt($('eNom').value), akad: $('eAkad').value }
     });
     closeM('editModal');
     db = res.data;
@@ -461,7 +484,7 @@ async function delTx(rowNum, label){
 async function saveBal(){
   const btn = $('balBtn'); btn.disabled = true; btn.textContent = 'Menyimpan...';
   try {
-    const res = await apiPost({ action: 'balance', sys, valA: $('bA').value, valB: $('bB') ? $('bB').value : 0 });
+    const res = await apiPost({ action: 'balance', sys, valA: toInt($('bA').value), valB: $('bB') ? toInt($('bB').value) : 0 });
     db = res.data;
     renderAll();
     toast(res.waSent ? 'Balancing disimpan & WA terkirim' : 'Balancing disimpan');
